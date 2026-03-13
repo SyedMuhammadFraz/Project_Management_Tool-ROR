@@ -1,0 +1,98 @@
+<div class="flex items-center justify-between mb-6 mt-4">
+  <div>
+    <h1 class="text-2xl font-bold text-purple-900 flex items-center gap-2">
+      <i class="fa-solid fa-diagram-project fa-spin"></i>
+      <%= @project.name %>
+    </h1>
+    <% if @project.description.present? %>
+      <p class="mt-1 text-purple-600 text-sm leading-relaxed"><%= @project.description %></p>
+    <% end %>
+  </div>
+
+  <div class="flex gap-2">
+    <%= link_to organization_projects_path(@organization),
+          class: "inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm ring-1 ring-gray-300 text-gray-700 hover:bg-gray-50 transition" do %>
+      <i class="fa-solid fa-arrow-left"></i>
+      Back
+    <% end %>
+
+    <% if current_user.admin? %>
+      <%= link_to edit_organization_project_path(@organization, @project),
+            data: { action: "click->dialog#open", turbo_frame: "modal" },
+            class: "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm ring-1 ring-purple-300 text-purple-900 hover:bg-purple-50 transition" do %>
+        <i class="fa-solid fa-pen-to-square"></i>
+        Edit
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+  <h2 class="mb-3 text-lg font-semibold text-gray-800 flex items-center gap-2">
+    <i class="fa-solid fa-users"></i>
+    Members
+  </h2>
+
+  <div class="flex flex-wrap gap-2">
+    <% @project.users.each do |u| %>
+      <span class="inline-flex items-center gap-2 rounded-full bg-pink-100 px-3 py-1 text-sm text-pink-800">
+        <i class="fa-solid fa-user-circle text-red-500"></i>
+        <%= u.name.presence || u.email %>
+        <% if u.admin? %>
+          <span class="rounded-full bg-yellow-100 px-2 py-0.5 text-xs text-yellow-800 ring-1 ring-yellow-200 flex items-center gap-1">
+            <i class="fa-solid fa-crown"></i>
+            Admin
+          </span>
+        <% end %>
+      </span>
+    <% end %>
+
+    <% if @project.users.none? %>
+      <span class="text-sm text-gray-500 italic">No users assigned yet.</span>
+    <% end %>
+  </div>
+
+  <div class="mt-6 rounded-2xl border border-gray-200 bg-gray-50 p-5">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+        <i class="fa-solid fa-list-check"></i>
+        Tasks
+      </h2>
+
+      <% if policy(Task).create? %>
+        <%= link_to new_organization_project_task_path(@organization, @project),
+              data: { action: "click->dialog#open", turbo_frame: "modal" },
+              class: "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm ring-1 ring-purple-300 text-purple-900 hover:bg-purple-50 transition" do %>
+          <i class="fa-solid fa-plus"></i>
+          New Task
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if @project.tasks.any? %>
+      <ul class="space-y-2">
+        <% @project.tasks.limit(10).each do |task| %>
+          <li class="flex items-center justify-between rounded-lg bg-white px-3 py-2 shadow-sm hover:bg-gray-50 transition">
+            <%= link_to organization_project_task_path(@organization, @project, task),
+                  class: "text-purple-900 hover:underline font-medium flex items-center gap-2" do %>
+              <i class="fa-regular fa-circle-check"></i>
+              <%= task.title %>
+            <% end %>
+            <span class="text-xs text-gray-500 italic">(<%= task.status.humanize %>)</span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-sm text-gray-500 italic">No tasks yet.</p>
+    <% end %>
+     <% if @project.tasks.count > 10 %>
+        <div class="flex mt-4 text-center justify-start">
+          <%= link_to organization_project_tasks_path(@organization, @project),
+                class: "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm ring-1 ring-green-300 text-green-700 hover:bg-green-50 transition" do %>
+            <i class="fa-solid fa-list"></i>
+            View All Tasks
+          <% end %>
+        </div>
+      <% end %>
+  </div>
+</div>

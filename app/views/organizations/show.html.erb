@@ -1,0 +1,32 @@
+<div class="mt-6">
+  <%= search_form_for @q, url: organization_path(@organization), method: :get, class: "flex space-x-2" do |f| %>
+    <%= f.search_field :email_cont, placeholder: "Search by email", class: "px-3 py-2 border rounded-lg w-64" %>
+    <%= f.search_field :role_name_cont, placeholder: "Search by role", class: "px-3 py-2 border rounded-lg w-64" %>
+    <%= f.submit "Search", class: "px-4 py-2 bg-blue-600 text-white rounded-lg" %>
+  <% end %>
+</div>
+
+<div class="mt-6">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-2xl font-semibold text-gray-700">Members in this Organization</h2>
+    <%= link_to organizations_path, class: "inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg shadow-sm transition" do %>
+      <i class="fa fa-arrow-left mr-2"></i> Back
+    <% end %>
+  </div>
+
+  <ul class="bg-white shadow-md rounded-lg divide-y divide-gray-200">
+    <% @members.each do |user| %>
+      <% username = user.role.name %>
+      <li class="py-4 px-4 flex justify-between items-center hover:bg-gray-50 transition">
+        <div>
+          <p class="font-medium text-gray-900"><%= user.email %></p>
+          <p class="text-gray-500 text-sm"><%= username %></p>
+        </div>
+        <span class="px-3 py-1 rounded-full text-sm font-semibold 
+                     <%= username == "Admin" ? "bg-red-100 text-red-700" : "bg-orange-100 text-orange-700" %>">
+          <%= username %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+</div>

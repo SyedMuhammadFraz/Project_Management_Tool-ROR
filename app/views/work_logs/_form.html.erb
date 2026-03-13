@@ -1,0 +1,60 @@
+<div class="max-w-2xl mx-auto p-6">
+  <%= form_with(model: [@organization, @project, @task, @work_log],
+        class: "bg-white p-6 rounded-lg shadow space-y-6") do |f| %>
+
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-semibold text-gray-800 flex items-center gap-2">
+        <i class="fa-solid fa-clock text-green-600"></i>
+        <%= @work_log.new_record? ? "New Work Log" : "Edit Work Log" %>
+      </h2>
+    </div>
+
+    <% if @work_log.errors.any? %>
+      <div class="rounded-xl border border-red-200 bg-red-50 p-4">
+        <h3 class="mb-2 text-sm font-medium text-red-800">
+          <%= pluralize(@work_log.errors.count, "error") %> prevented saving:
+        </h3>
+        <ul class="list-inside list-disc text-sm text-red-700">
+          <% @work_log.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div>
+      <%= f.label :time_spent_human, "Time Spent", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.text_field :time_spent_human,
+            placeholder: "e.g. 2w 1d 2h 30m",
+              class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+    </div>
+
+    <div>
+      <%= f.label :remaining_time_human, "Remaining Time",
+            class: "block text-sm font-medium text-gray-700" %>
+      <%= f.text_field :remaining_time_human,
+            value: @task.remaining_time_human,
+            placeholder: "e.g. 1w 3d 4h",
+            class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+    </div>
+
+    <div>
+      <%= f.label :date_started, "Date Started", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.date_field :date_started,
+            class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+    </div>
+
+    <div>
+      <%= f.label :description, "Description", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.text_area :description, rows: 3,
+            class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+    </div>
+
+    <%= f.hidden_field :user_id, value: current_user.id %>
+
+    <div class="flex items-center justify-end gap-2 mt-4">
+      <%= f.submit @work_log.new_record? ? "Create Work Log" : "Update Work Log",
+            class: "rounded-xl bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700" %>
+    </div>
+  <% end %>
+</div>

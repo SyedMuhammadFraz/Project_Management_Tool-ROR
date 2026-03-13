@@ -1,0 +1,104 @@
+<div class="max-w-2xl mx-auto p-6">
+  <%= form_with(model: [@organization, @project, @task],
+        class: "bg-white p-6 rounded-lg shadow space-y-6") do |f| %>
+
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xl font-semibold text-gray-800 flex items-center gap-2">
+        <i class="fas fa-tasks text-blue-600"></i>
+        <%= @task.new_record? ? "New Task" : "Edit Task" %>
+      </h2>
+    </div>
+
+    <% if @task.errors.any? %>
+      <div class="rounded-xl border border-red-200 bg-red-50 p-4">
+        <h3 class="mb-2 text-sm font-medium text-red-800">
+          <%= pluralize(@task.errors.count, "error") %> prevented saving:
+        </h3>
+        <ul class="list-inside list-disc list1/tasks/new-disc text-sm text-red-700">
+          <% @task.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div>
+      <%= f.label :title, class: "block text-sm font-medium text-gray-700" %>
+      <%= f.text_field :title, class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+    </div>
+
+    <div>
+      <%= f.label :description, class: "block text-sm font-medium text-gray-700" %>
+      <%= f.text_area :description, rows: 4,
+            class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+    </div>
+
+    <div>
+      <%= f.label :estimated_time, class: "block text-sm font-medium text-gray-700" %>
+      <%= f.text_field :estimated_time, class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+    </div>
+
+    <div>
+      <%= f.label :assignee_id, "Assignee", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.collection_select :assignee_id, @project.users, :id, :name,
+            { include_blank: "Select Assignee" },
+            class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+    </div>
+
+    <div>
+      <%= f.label :qa_id, "QA", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.collection_select :qa_id,
+            @project.users.joins(:role).where(roles: { name: "QA" }),
+            :id, :name,
+            { include_blank: "Select QA" },
+            class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+    </div>
+
+    <div>
+      <%= f.label :parent_task_id, "Parent Task", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.collection_select :parent_task_id,
+            @project.tasks.where(parent_task_id: nil).where.not(id: @task.id),
+            :id, :title,
+            { include_blank: "None" },
+            class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+    </div>
+
+    <div data-controller="due-date">
+  <div>
+    <%= f.label :due_date, "Due date", class: "block text-sm font-medium text-gray-700" %>
+    <%= f.date_field :due_date,
+          data: { action: "change->due-date#handleChange", due_date_target: "dueDate" },
+          class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+  </div>
+
+  <div data-due-date-target="reason" class="hidden mt-3">
+    <%= f.label :update_reason, "Reason for changing due date", class: "block text-sm font-medium text-gray-700" %>
+    <%= f.text_field :update_reason,
+          class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+  </div>
+</div>
+
+
+    <div>
+      <%= f.label :file, "Attachment", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.file_field :file,
+            class: "w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4
+                  file:border-0 file:text-sm file:font-semibold
+                  file:bg-transparent file:text-blue-700" %>
+      <% if @task.file.attached? %>
+        <p class="mt-2 text-sm text-gray-600">
+          <i class="fas fa-paperclip"></i>
+          Attached:
+          <%= link_to @task.file.filename,
+                rails_blob_path(@task.file, disposition: "attachment"),
+                class: "text-blue-600 hover:underline" %>
+        </p>
+      <% end %>
+    </div>
+
+    <div class="flex items-center justify-end gap-2 mt-4">
+      <%= f.submit @task.new_record? ? "Create Task" : "Update Task",
+            class: "rounded-xl bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-900" %>
+    </div>
+  <% end %>
+</div>

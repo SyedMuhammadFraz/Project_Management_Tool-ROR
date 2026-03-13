@@ -1,0 +1,5 @@
+<%= link_to raw("&laquo; Prev"), url,
+  class: [
+    "flex items-center justify-center h-9 px-3 rounded-md border text-sm font-medium transition",
+    current_page.first? ? "text-gray-400 border-gray-200 cursor-not-allowed" : "text-gray-700 border-gray-300 hover:bg-gray-100"
+  ].join(" ") %>

@@ -1,0 +1,28 @@
+<h1 class="text-2xl font-bold text-purple-900 mb-6 mt-4">
+  <i class="fas fa-tasks fa-bounce text-purple-900"></i>
+  Tasks for <%= @project.name %>
+</h1>
+
+<turbo-frame id="tasks">
+  <div class="flex items-center gap-3 mb-4">
+    <%= search_form_for @q, url: organization_project_tasks_path(@organization, @project), method: :get,
+                         data: { turbo_frame: "tasks", controller: "search", action: "input->search#submit" }, class: "w-full flex gap-2" do |f| %>
+
+      <%= f.search_field :title_or_description_cont,
+            placeholder: "Search by name or description...",
+            class: "flex-1 rounded-lg border border-purple-700 px-3 py-2" %>
+
+     <%= f.select :assignee_id_in,
+      options_from_collection_for_select(@project_assignees, :id, :name, params.dig(:q, :assignee_id_in)),
+      { include_blank: "All Assignees" },
+      class: "rounded-lg border border-purple-700 px-3 py-2" %>
+
+     <%= f.select :qa_id_in,
+      options_from_collection_for_select(@project_qas, :id, :name, params.dig(:q, :qa_id_in)),
+      { include_blank: "All QA" },
+      class: "rounded-lg border border-purple-700 px-3 py-2" %>
+    <% end %>
+  </div>
+
+  <%= render partial: "tasks/table", locals: { tasks: @tasks } %>
+</turbo-frame>

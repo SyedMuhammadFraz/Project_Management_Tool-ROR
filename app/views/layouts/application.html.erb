@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Project Management" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+  </head>
+
+  <body class="bg-purple-50" data-controller="dialog" data-action="click->dialog#clickOutside">
+    <div class="flex min-h-screen">
+      <% if user_signed_in? && controller_path.exclude?("devise") %>
+        <aside class="w-48 bg-gray-100">
+          <%= render "shared/sidebar" %>
+        </aside>
+      <% end %>
+
+      <div class="flex-1 flex flex-col">
+      <!-- Navbar -->
+      <header class="bg-purple-200 shadow px-6 py-4 flex items-center justify-between">
+        <h1 class="text-xl font-semibold text-purple-900">
+          Project Management Tool
+        </h1>
+
+        <div class="flex items-center space-x-4">
+          <%= link_to profile_users_path, class: "text-sm text-purple-900 hover:underline" do %>
+            <%= current_user&.name %>
+          <% end %>
+          <%= button_to "Logout", destroy_user_session_path, method: :delete,
+                class: "text-sm text-red-500 hover:underline" %>
+        </div>
+      </header>
+
+      <%= render "shared/dialog" %>
+
+      <!-- Main content -->
+      <main class="flex-1 px-6 py-4">
+        <div id="flash">
+          <%= render "shared/flash_messages" %>
+        </div>
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+<div class="min-h-screen flex items-center justify-center bg-purple-50">
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
+    <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Invite User</h2>
+
+    <%= form_for(resource, as: resource_name, url: invitation_path(resource_name), html: { class: "space-y-4" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+
+      <div>
+        <%= f.label :email, class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.email_field :email,
+              autofocus: true,
+              class: "w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <%= f.hidden_field :organization_id, value: current_user.organization_id %>
+      
+      <div>
+        <%= f.label :role_id, "Role", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.collection_select :role_id,
+              Role.where.not(name: "Admin"),
+              :id,
+              :name,
+              { prompt: "Select Role" },
+              {required: true, class: "w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"} %>
+      </div>
+
+      <div>
+        <%= f.submit "Send Invitation",
+              class: "w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+    <% end %>
+  </div>
+</div>

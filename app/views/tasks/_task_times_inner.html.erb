@@ -1,0 +1,27 @@
+<turbo-frame id="task_times_<%= task.id %>">
+  <div class="space-y-4">
+    <div class="flex items-start gap-3">
+      <i class="fa-solid fa-clock text-gray-500 mt-1"></i>
+      <div>
+        <p class="font-medium text-gray-900">Remaining Time</p>
+        <% if task.remaining_time_human.present? && task.remaining_time_human != "0h" %>
+          <p class="mt-1 text-gray-600"><%= task.remaining_time_human %></p>
+        <% else %>
+          <p class="mt-1 text-gray-500 italic">No remaining time (Completed)</p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="flex items-start gap-3">
+      <i class="fa-solid fa-clock text-gray-500 mt-1"></i>
+      <div>
+        <p class="font-medium text-gray-900">Total Logged Time</p>
+        <% if task.total_time_spent_human.present? && task.total_time_spent_human != "0h" %>
+          <p class="mt-1 text-gray-600"><%= task.total_time_spent_human %></p>
+        <% else %>
+          <p class="mt-1 text-gray-500 italic">Nothing logged right now</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</turbo-frame>

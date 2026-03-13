@@ -1,0 +1,35 @@
+service: project_management
+image: syedmuhammadfraz/project_management
+
+servers:
+  web:
+    - 35.175.199.143
+
+proxy:
+  ssl: false
+
+registry:
+  username: syedmuhammadfraz
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+env:
+  clear:
+    RAILS_ENV: production
+    ACTION_MAILER_HOST: 35.175.199.143
+  secret:
+    - DATABASE_URL
+    - RAILS_MASTER_KEY
+
+volumes:
+  - "project_management_storage:/rails/storage"
+
+asset_path: /rails/public/assets
+
+builder:
+  arch: amd64
+
+ssh:
+  user: ubuntu
+  keys:
+    - /home/xprolabs/.ssh/rails-server-key.pem

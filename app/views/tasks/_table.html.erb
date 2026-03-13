@@ -1,0 +1,70 @@
+<div class="overflow-hidden rounded-2xl ring-1 ring-purple-500 mt-6">
+  <table class="min-w-full divide-y divide-purple-200">
+    <thead class="bg-purple-200">
+      <tr>
+        <th class="px-4 py-3 text-left text-s font-medium uppercase tracking-wider text-purple-800"><i class="fas fa-heading"></i> Title</th>
+        <th class="px-4 py-3 text-left text-s font-medium uppercase tracking-wider text-purple-800"><i class="fas fa-stream"></i> Status</th>
+        <th class="px-4 py-3 text-left text-s font-medium uppercase tracking-wider text-purple-800"><i class="fas fa-user"></i> Assignee</th>
+        <th class="px-4 py-3 text-left text-s font-medium uppercase tracking-wider text-purple-800"><i class="fas fa-user-check"></i> QA</th>
+        <th class="px-4 py-3 text-left text-s font-medium uppercase tracking-wider text-purple-800"><i class="fas fa-calendar-alt"></i> Due Date</th>
+        <th class="px-4 py-3 text-left text-s font-medium uppercase tracking-wider text-purple-800"><i class="fas fa-paperclip"></i> File</th>
+        <th class="px-4 py-3 text-right text-s font-medium uppercase tracking-wider text-purple-800"><i class="fas fa-cogs"></i> Actions</th>
+      </tr>
+    </thead>
+
+    <tbody class="divide-y divide-purple-200">
+      <% tasks.each do |task| %>
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 text- text-purple-600 hover:underline">
+            <%= link_to task.title, [@organization, @project, task], data: {turbo: false} %>
+          </td>
+          <td class="px-4 py-3 text-s">
+            <span class="inline-flex items-center gap-2 px-2 py-1 rounded-full text-xs font-medium <%= status_badge_classes(task.status) %>">
+              <i class="fas fa-circle"></i>
+              <%= task.status.humanize %>
+            </span>
+          </td>
+          <td class="px-4 py-3 text-s text-gray-700">
+            <%= task.assignee&.name || "Unassigned" %>
+          </td>
+          <td class="px-4 py-3 text-s text-gray-700">
+            <%= task.qa&.name || "Not Assigned" %>
+          </td>
+          <td class="px-4 py-3 text-s text-gray-700">
+            <%= task.due_date&.to_date || "-" %>
+          </td>
+          <td class="px-4 py-3 text-s">
+            <% if task.file.attached? %>
+              <i class="fas fa-paperclip text-gray-500"></i>
+              <%= link_to task.file.filename, rails_blob_path(task.file, disposition: "attachment"), class: "text-purple-600 hover:underline" %>
+            <% else %>
+              <span class="text-gray-400 italic"><i class="fas fa-times-circle"></i> No file</span>
+            <% end %>
+          </td>
+          <td class="flex justify-end px-4 py-3 space-x-4">
+            <div class="flex space-x-2">
+              <% if policy(task).update? %>
+                <%= link_to edit_organization_project_task_path(@organization, @project, task),
+                            data: { action: "click->dialog#open", turbo_frame: "modal" },
+                            class: "text-sm text-indigo-600 hover:text-indigo-800" do %>
+                  <i class="fas fa-edit"></i>
+                <% end %>
+
+                <%= button_to organization_project_task_path(@organization, @project, task),
+                              method: :delete,
+                              data: { turbo_confirm: "Are you sure?" },
+                              class: "text-sm text-red-600 hover:text-red-800" do %>
+                  <i class="fas fa-trash-alt"></i>
+                <% end %>
+               <% end %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-4">
+  <%= paginate tasks %>
+</div>

@@ -1,0 +1,88 @@
+diff --git a/app/controllers/work_logs_controller.rb b/app/controllers/work_logs_controller.rb
+index 7adc640..5b11bc9 100644
+--- a/app/controllers/work_logs_controller.rb
++++ b/app/controllers/work_logs_controller.rb
+@@ -1,6 +1,6 @@
+ class WorkLogsController < ApplicationController
+   include CompulsoryBeforeable
+-  before_action :set_work_log, only: [:edit, :update, :destroy]
++  before_action :set_work_log, only: [ :edit, :update, :destroy ]
+ 
+   def new
+     @work_log = build_work_log
+@@ -51,7 +51,7 @@ class WorkLogsController < ApplicationController
+   end
+ 
+   def work_log_params
+-    params.require(:work_log).permit(:description, :time_spent_human, :date_started, :remaining_time_human).merge(user: current_user)
++    params.require(:work_log).permit(:description, :time_spent_human, :date_started, :remaining_time_human, :user_id)
+   end
+ 
+   def build_work_log(attrs = {})
+diff --git a/app/models/work_log.rb b/app/models/work_log.rb
+index 91f35d7..9cd7df3 100644
+--- a/app/models/work_log.rb
++++ b/app/models/work_log.rb
+@@ -1,26 +1,24 @@
+ class WorkLog < ApplicationRecord
+-  include TimeTrackable
+   MULTIPLIERS = { "w" => 5 * 8 * 60, "d" => 8 * 60, "h" => 60, "m" => 1 }.freeze
+   belongs_to :user
+   belongs_to :task
+ 
+-  validates :description, presence: true, length: { minimum: 3 }
++  validates :description, length: { minimum: 3 }
+   validates :time_spent_human, presence: true
+   validate :remaining_time_should_be_less_than_estimated_time
+   validate :time_spent_format
+ 
+-  attr_accessor :remaining_time_human
++  attr_accessor :remaining_time_human, :time_spent_human
+ 
+-  after_commit :update_task_remaining_time, on: [:create, :update]
++  after_commit :update_task_remaining_time, on: [ :create, :update ]
+   after_destroy :recalculate_remaining_time
+-
+-  time_trackable_attr :time_spent
++  before_save :set_time_spent
+ 
+   def remaining_time_should_be_less_than_estimated_time
+     return if task.nil?
+ 
+     new_total_spent = task.work_logs.where.not(id:).sum(:time_spent) + time_spent.to_i
+-    new_remaining_time = task.estimated_time.to_i - parse_time_string(remaining_time_human)
++    new_remaining_time = task.estimated_time.to_i - parse_time_string(remaining_time_human) - new_total_spent
+ 
+     if new_remaining_time.negative?
+       errors.add(:base, "Remaining time cannot exceed estimated time. Please adjust your logged time.")
+@@ -51,8 +49,7 @@ class WorkLog < ApplicationRecord
+         task.remaining_time -= (new_time - (old_time || 0))
+         task.save!
+       end
+-  end
+-
++    end
+   end
+ 
+   def parse_time_string(input)
+@@ -62,4 +59,8 @@ class WorkLog < ApplicationRecord
+       amount.to_i * MULTIPLIERS[unit.downcase]
+     end
+   end
++
++  def set_time_spent
++    self.time_spent = parse_time_string(time_spent_human)
++  end
+ end
+diff --git a/app/views/work_logs/_form.html.erb b/app/views/work_logs/_form.html.erb
+index e866015..d49f99a 100644
+--- a/app/views/work_logs/_form.html.erb
++++ b/app/views/work_logs/_form.html.erb
+@@ -49,6 +49,7 @@
+       <%= f.text_area :description, rows: 3,
+             class: "w-full rounded-xl border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:ring-black" %>
+     </div>
++    <%= f.hidden_field :user_id, value: current_user.id %>
+ 
+     <div class="flex items-center justify-end gap-2 mt-4">
+       <%= f.submit @work_log.new_record? ? "Create Work Log" : "Update Work Log",

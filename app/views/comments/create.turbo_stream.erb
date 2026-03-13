@@ -1,0 +1,13 @@
+<%= render "shared/flash_stream" %>
+
+<%= turbo_stream.prepend "comments_list" do %>
+  <turbo-frame id="<%= dom_id(@comment) %>">
+    <%= render "comments/comment", comment: @comment %>
+  </turbo-frame>
+<% end %>
+
+<%= turbo_stream.replace "comment_new" do %>
+  <turbo-frame id="comment_new">
+    <%= render "comments/form", comment: @task.comments.build, task: @task %>
+  </turbo-frame>
+<% end %>

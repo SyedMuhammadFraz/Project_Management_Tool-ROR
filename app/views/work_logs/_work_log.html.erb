@@ -1,0 +1,23 @@
+<tr class="hover:bg-gray-50" id="<%= dom_id(work_log) %>">
+  <td class="px-4 py-2 text-sm text-gray-900"><%= work_log.user&.name %></td>
+  <td class="px-4 py-2 text-sm text-gray-600"><%= work_log.description %></td>
+  <td class="px-4 py-2 text-sm text-gray-900"><%= work_log.time_spent_human %></td>
+  <td class="px-4 py-2 text-sm text-gray-600"><%= work_log.created_at.strftime("%b %d, %Y %H:%M") %></td>
+  <td class="px-2 py-2 text-center space-x-2">
+    <% if policy(work_log).update? %>
+      <%= link_to edit_organization_project_task_work_log_path(organization, project, task, work_log),
+                  data: { turbo_frame: "modal", action: "click->dialog#open" },
+                  class: "text-blue-500 hover:text-blue-700" do %>
+        <i class="fa-solid fa-pen-to-square"></i>
+      <% end %>
+    <% end %>
+
+    <% if policy(work_log).destroy? %>
+      <%= link_to organization_project_task_work_log_path(organization, project, task, work_log),
+                  data: { turbo_method: :delete, turbo_confirm: "Are you sure?" },
+                  class: "text-red-600 hover:text-red-800" do %>
+        <i class="fas fa-trash"></i>
+      <% end %>
+    <% end %>
+  </td>
+</tr>

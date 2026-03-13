@@ -1,0 +1,12 @@
+<%= form_with model: @organization, class: "space-y-6" do |f| %>
+  <div>
+    <%= f.label :name, "Organization Name", class: "block text-gray-700 font-medium mb-2" %>
+    <%= f.text_field :name, class: "w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500" %>
+  </div>
+
+  <div class="flex justify-end gap-3">
+    <%= link_to "Cancel", organizations_path,
+      class: "px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700" %>
+    <%= f.submit class: "px-6 py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700" %>
+  </div>
+<% end %>

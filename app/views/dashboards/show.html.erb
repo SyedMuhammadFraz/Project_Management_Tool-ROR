@@ -1,0 +1,5 @@
+<h1 class="text-2xl font-bold text-purple-900 mb-4">
+  <i class="fas fa-columns  fa-spin"></i> My Task Board
+</h1>
+
+ <%= render partial: "dashboards/task_board", locals: { tasks_by_status: @tasks_by_status, organization: @organization, project: @project } %>

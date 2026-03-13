@@ -1,0 +1,24 @@
+<div class="bg-white rounded-xl shadow-lg border-green-200 p-6">
+  <% if task.work_logs.any? %>
+    <div class="overflow-hidden rounded-2xl ring-1 ring-green-500">
+      <table class="min-w-full divide-y divide-green-200">
+        <thead>
+          <tr class="bg-green-100">
+            <th class="px-4 py-2 text-left text-sm font-medium text-green-700">User</th>
+            <th class="px-4 py-2 text-left text-sm font-medium text-green-700">Description</th>
+            <th class="px-4 py-2 text-left text-sm font-medium text-green-700">Time Spent</th>
+            <th class="px-4 py-2 text-left text-sm font-medium text-green-700">Logged At</th>
+            <th class="px-4 py-2 text-center text-sm font-medium text-green-700">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="work_logs">
+          <% task.work_logs.order(created_at: :desc).each do |work_log| %>
+            <%= render partial: "work_logs/work_log", locals: { work_log: work_log, task: task, organization: organization, project: project } %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="text-gray-600 text-sm">No work logs yet.</p>
+  <% end %>
+</div>

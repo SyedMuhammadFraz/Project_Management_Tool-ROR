@@ -1,0 +1,8 @@
+<%= render "shared/flash_stream" %>
+
+<%= turbo_stream.remove @work_log %>
+
+<%= turbo_stream.replace "task_times_#{@task.id}" do %>
+  <%= render partial: "tasks/task_times_inner",
+          locals: { task: @task.reload } %>
+<% end %>

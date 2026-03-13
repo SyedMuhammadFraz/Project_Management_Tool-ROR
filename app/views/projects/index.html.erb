@@ -1,0 +1,91 @@
+<div class="flex items-center justify-between mb-6 mt-4">
+  <h1 class="text-2xl font-bold text-purple-900 flex items-center gap-2">
+    <i class="fa-solid fa-diagram-project fa-spin"></i>
+    Projects
+  </h1>
+  <div class="flex items-center gap-3">
+    <%= search_form_for @q, url: organization_projects_path(@organization), method: :get, class: "w-full flex gap-2" do |f| %>
+      <%= f.search_field :name_or_description_cont,
+            placeholder: "Search by name or description...",
+            class: "flex-1 rounded-lg border border-purple-700 px-3 py-2" %>
+
+      <%= f.search_field :users_name_cont,
+            placeholder: "Search by member name...",
+            class: "rounded-lg border border-purple-700 px-3 py-2" %>
+
+      <%= f.submit "Search", class: "rounded-lg bg-orange-500 text-white px-4 py-2 hover:bg-orange-300" %>
+
+      <%= link_to "Clear", organization_projects_path(@organization), class: "rounded-lg bg-black px-4 py-2 text-gray-100 hover:bg-gray-800 hover:text-gray-100 transition" %>
+    <% end %>
+  </div>
+
+  <% if current_user.admin? %>
+    <%= link_to "New Project",
+        new_organization_project_path(@organization),
+        data: { action: "click->dialog#open", turbo_frame: "modal" },
+        class: "inline-flex items-center rounded-xl px-4 py-2 text-sm text-purple-200 text-sm ring-1 ring-purple-100 bg-purple-900 hover:bg-purple-700" %>
+  <% end %>
+</div>
+
+<div class="overflow-hidden rounded-2xl ring-1 ring-purple-200">
+  <table class="min-w-full divide-y divide-purple-200">
+    <thead class="bg-purple-200">
+      <tr>
+        <th class="px-4 py-3 text-left text-s font-medium uppercase tracking-wider text-purple-800">Name</th>
+        <th class="px-4 py-3 text-left text-s font-medium uppercase tracking-wider text-purple-800">Members</th>
+        <th class="px-4 py-3 text-right texts font-medium uppercase tracking-wider text-purple-800">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-purple-100 bg-white">
+      <% @projects.each do |project| %>
+        <tr>
+          <td class="px-4 py-3">
+            <div class="flex flex-col">
+              <%= link_to project.name, [@organization, project], class: "text-sm text-gray-900 hover:underline" %>
+              <% if project.description.present? %>
+                <span class="text-xs text-gray-500 line-clamp-1"><%= project.description %></span>
+              <% end %>
+            </div>
+          </td>
+          <td class="px-4 py-3">
+            <div class="flex flex-wrap gap-2">
+              <% project.users.limit(6).each do |u| %>
+                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700"><%= u.name.presence || u.email %></span>
+              <% end %>
+              <% extra = project.users.count - 6 %>
+              <% if extra.positive? %>
+                <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">+<%= extra %> more</span>
+              <% end %>
+            </div>
+          </td>
+          <td class="flex justify-end px-4 py-2 space-x-2">
+              <%= link_to [@organization, project],
+                    class: "text-blue-600 hover:text-blue-800" do %>
+                <i class="fa-solid fa-eye"></i>
+              <% end %>
+
+              <% if current_user.admin? %>
+                <%= link_to edit_organization_project_path(@organization, project),
+                      data: { action: "click->dialog#open", turbo_frame: "modal" },
+                      class: "text-green-600 hover:text-green-800" do %>
+                  <i class="fa-solid fa-pen-to-square"></i>
+                <% end %>
+
+                <%= button_to organization_project_path(@organization, project),
+                      method: :delete,
+                      data: { turbo_confirm: "Delete this project?" },
+                      class: "text-red-600 hover:text-red-800" do %>
+                  <i class="fa-solid fa-trash"></i>
+                <% end %>
+              <% end %>
+
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-4">
+  <%= paginate @projects %>
+</div>

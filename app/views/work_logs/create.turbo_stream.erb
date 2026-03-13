@@ -1,0 +1,17 @@
+<%= render "shared/flash_stream" %>
+
+<%= turbo_stream.replace "task_times_#{@task.id}" do %>
+  <%= render partial: "tasks/task_times_inner", locals: { task: @task } %>
+<% end %>
+
+<%= turbo_stream.prepend "work_logs" do %>
+  <%= render partial: "work_logs/work_log",
+             locals: { work_log: @work_log, organization: @organization, project: @project, task: @task } %>
+<% end %>
+
+<%= turbo_stream.replace "work_log_new_form" do %>
+  <%= render partial: "work_logs/form",
+             locals: { work_log: WorkLog.new, task: @task, organization: @organization, project: @project } %>
+<% end %>
+
+<%= turbo_stream.replace "flash", partial: "shared/flash_messages" %>

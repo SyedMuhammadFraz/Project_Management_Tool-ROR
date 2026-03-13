@@ -1,0 +1,5 @@
+<%= render "shared/flash_stream" %>
+
+<%= turbo_stream.update "comment_#{@comment.id}" do %>
+  <%= render "comments/comment", comment: @comment %>
+<% end %>

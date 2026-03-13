@@ -1,0 +1,54 @@
+<div class="max-w-4xl mx-auto mt-12">
+  <% org = @organization || @organizations.first %>
+
+  <% if org.present? %>
+    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-purple-600 to-indigo-600 px-6 py-4 flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-building fa-beat"></i>
+          <%= org.name %>
+        </h1>
+
+        <% if policy(org).edit? %>
+          <%= link_to "Edit Organization",
+                edit_organization_path(org),
+                class: "bg-gray-100 hover:bg-gray/200 text-black px-4 py-2 rounded-lg text-sm font-medium transition" %>
+        <% end %>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p class="text-gray-600">Total Members:</p>
+            <p class="text-2xl font-semibold text-gray-800"><%= org.users.count %></p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <% if policy(Organization).create? %>
+              <%= link_to "Send Invitation",
+                    new_user_invitation_path,
+                    class: "bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700 transition" %>
+            <% end %>
+
+            <%= link_to "View Members",
+                  organization_path(org),
+                  class: "bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition" %>
+
+            <%= link_to "View Projects",
+                  organization_projects_path(org),
+                  class: "bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% else %>
+    <div class="text-center mt-20">
+      <h2 class="text-xl text-gray-500">No organization found.</h2>
+      <% if policy(Organization).create? %>
+        <%= link_to "Create Organization",
+              new_organization_path,
+              class: "inline-block mt-4 px-5 py-2 bg-blue-600 text-white rounded-lg shadow hover:bg-blue-700 transition" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

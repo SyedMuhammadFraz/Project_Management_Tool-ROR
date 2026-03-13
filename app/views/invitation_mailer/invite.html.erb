@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta content='text/html; charset=UTF-8' http-equiv='Content-Type' />
+</head>
+<body>
+  <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
+    <h1>You've been invited to join <%= @invitation.organization.name %></h1>
+    
+    <p>
+      Hello,<br><br>
+      Admin has invited you to join 
+      <%= @invitation.organization.name %> as a <%= @invitation.role.name %>.
+    </p>
+
+    <div style="margin: 30px 0;">
+      <a href="<%= accept_invitations_url(token: @invitation.token) %>" 
+         style="background-color: #007bff; color: white; padding: 12px 24px; 
+                text-decoration: none; border-radius: 4px;">
+        Accept Invitation
+      </a>
+    </div>
+
+    <p>
+      This invitation will expire in 7 days.<br>
+      If you did not expect this invitation, please ignore this email.
+    </p>
+
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+    
+    <p style="color: #666; font-size: 12px;">
+      This invitation was sent to <%= @invitation.email %>
+    </p>
+  </div>
+</body>
+</html>
